@@ -14,7 +14,7 @@
   ansible.builtin.copy:
     dest: /etc/modprobe.d/90-hardening.conf
     content: |
-      # {{ ansible_managed }}
+      # Géré par Ansible (rôle hardening) - ne pas modifier à la main
       {% for mod in hardening_disabled_kernel_modules %}
       install {{ mod }} /bin/false
       blacklist {{ mod }}

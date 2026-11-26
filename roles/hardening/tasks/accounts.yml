@@ -3,7 +3,7 @@
   ansible.builtin.copy:
     dest: /etc/security/pwquality.conf
     content: |
-      # {{ ansible_managed }}
+      # Géré par Ansible (rôle hardening) - ne pas modifier à la main
       minlen = 14
       dcredit = -1
       ucredit = -1
