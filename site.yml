@@ -1,0 +1,9 @@
+---
+# Durcissement de serveurs Linux (Debian / Ubuntu) inspiré du CIS Benchmark et de l'ANSSI.
+#   ansible-playbook -i inventory/hosts.ini site.yml --check --diff   # simulation
+#   ansible-playbook -i inventory/hosts.ini site.yml                  # application
+- name: Durcissement Linux
+  hosts: servers
+  become: true
+  roles:
+    - role: hardening

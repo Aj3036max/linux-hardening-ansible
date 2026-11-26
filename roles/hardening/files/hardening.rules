@@ -1,0 +1,47 @@
+## Règles auditd (CIS 4.1). Rechercher un évènement : ausearch -k <clé>
+
+# Supprimer les règles existantes, taille du buffer
+-D
+-b 8192
+
+# Identités : modification des comptes et groupes
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/gshadow -p wa -k identity
+-w /etc/security/opasswd -p wa -k identity
+
+# Privilèges : sudo
+-w /etc/sudoers -p wa -k sudoers
+-w /etc/sudoers.d/ -p wa -k sudoers
+-w /var/log/sudo.log -p wa -k sudo_log
+
+# SSH : modification de la configuration et des clés autorisées
+-w /etc/ssh/sshd_config -p wa -k sshd
+-w /etc/ssh/sshd_config.d/ -p wa -k sshd
+-w /root/.ssh/ -p wa -k root_ssh
+
+# Persistance : tâches planifiées et services
+-w /etc/crontab -p wa -k cron
+-w /etc/cron.d/ -p wa -k cron
+-w /var/spool/cron/ -p wa -k cron
+-w /etc/systemd/system/ -p wa -k systemd
+
+# Connexions
+-w /var/log/lastlog -p wa -k logins
+-w /var/run/faillock/ -p wa -k logins
+
+# Chargement de modules noyau (rootkits)
+-w /sbin/insmod -p x -k modules
+-w /sbin/rmmod -p x -k modules
+-w /sbin/modprobe -p x -k modules
+-a always,exit -F arch=b64 -S init_module,finit_module,delete_module -k modules
+
+# Commandes exécutées en tant que root par un utilisateur humain
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k root_commands
+
+# Modification de l'heure système (falsification des logs)
+-a always,exit -F arch=b64 -S adjtimex,settimeofday,clock_settime -k time_change
+
+# Configuration immuable jusqu'au prochain reboot (un attaquant root ne peut pas désactiver l'audit)
+-e 2

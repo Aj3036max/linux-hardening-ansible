@@ -1,0 +1,52 @@
+name: Ansible
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: ansible-lint + syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ansible-core ansible-lint yamllint
+      - run: ansible-galaxy collection install -r requirements.yml
+      - name: yamllint
+        run: yamllint .
+      - name: Syntax check
+        run: ansible-playbook site.yml --syntax-check
+      - name: ansible-lint (profil production)
+        run: ansible-lint --profile production
+
+  apply:
+    name: Application réelle sur le runner Ubuntu
+    needs: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install ansible-core
+      - run: ansible-galaxy collection install -r requirements.yml
+      - name: Inventaire local
+        run: |
+          printf '[servers]\nlocalhost ansible_connection=local\n' > ci-inventory.ini
+      - name: 1er passage (applique le durcissement)
+        # Le runner GitHub autorise sudo sans mot de passe. On garde le port SSH 22 ouvert.
+        run: ansible-playbook -i ci-inventory.ini site.yml
+      - name: 2e passage (idempotence : aucun changement attendu)
+        run: |
+          ansible-playbook -i ci-inventory.ini site.yml | tee second-run.log
+          grep -qE "changed=0 +unreachable=0 +failed=0" second-run.log
+      - name: Vérifications
+        run: |
+          sudo sshd -T | grep -E "^(permitrootlogin no|passwordauthentication no|x11forwarding no)$"
+          sudo ufw status | grep -q "Status: active"
+          sudo fail2ban-client status sshd
+          test "$(sysctl -n kernel.randomize_va_space)" = "2"

@@ -1,0 +1,4 @@
+.vagrant/
+*.retry
+ci-inventory.ini
+second-run.log

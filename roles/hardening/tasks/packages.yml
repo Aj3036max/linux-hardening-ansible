@@ -1,0 +1,36 @@
+---
+- name: Mettre à jour le cache APT
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Installer les outils de sécurité
+  ansible.builtin.apt:
+    name:
+      - openssh-server
+      - ufw
+      - fail2ban
+      - python3-systemd   # requis par fail2ban avec le backend systemd
+      - auditd
+      - unattended-upgrades
+      - apt-listchanges
+      - libpam-pwquality
+    state: present
+
+- name: Supprimer les paquets non sécurisés (protocoles en clair)
+  ansible.builtin.apt:
+    name: "{{ hardening_remove_packages }}"
+    state: absent
+    purge: true
+
+- name: Configurer les mises à jour de sécurité automatiques
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      APT::Periodic::AutocleanInterval "7";
+    owner: root
+    group: root
+    mode: "0644"
+  when: hardening_unattended_upgrades

@@ -1,0 +1,36 @@
+---
+- name: Vérifier la distribution supportée
+  ansible.builtin.assert:
+    that: ansible_facts['os_family'] == "Debian"
+    fail_msg: "Ce rôle supporte Debian / Ubuntu uniquement."
+
+- name: Paquets
+  ansible.builtin.import_tasks: packages.yml
+  tags: [packages]
+
+- name: SSH
+  ansible.builtin.import_tasks: ssh.yml
+  tags: [ssh]
+
+- name: Noyau (sysctl + modules)
+  ansible.builtin.import_tasks: kernel.yml
+  tags: [kernel]
+
+- name: Pare-feu
+  ansible.builtin.import_tasks: firewall.yml
+  when: hardening_firewall_enabled
+  tags: [firewall]
+
+- name: Fail2ban
+  ansible.builtin.import_tasks: fail2ban.yml
+  when: hardening_fail2ban_enabled
+  tags: [fail2ban]
+
+- name: Auditd
+  ansible.builtin.import_tasks: auditd.yml
+  when: hardening_auditd_enabled
+  tags: [auditd]
+
+- name: Comptes et permissions
+  ansible.builtin.import_tasks: accounts.yml
+  tags: [accounts]

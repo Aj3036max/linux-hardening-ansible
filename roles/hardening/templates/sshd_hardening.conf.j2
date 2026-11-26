@@ -1,0 +1,39 @@
+# {{ ansible_managed }}
+# Configuration SSH durcie (CIS 5.2 / ANSSI)
+
+Port {{ hardening_ssh_port }}
+
+# Authentification
+PermitRootLogin no
+PasswordAuthentication {{ 'yes' if hardening_ssh_password_auth else 'no' }}
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+PubkeyAuthentication yes
+MaxAuthTries {{ hardening_ssh_max_auth_tries }}
+MaxSessions 4
+LoginGraceTime 30
+{% if hardening_ssh_allow_users | length > 0 %}
+AllowUsers {{ hardening_ssh_allow_users | join(' ') }}
+{% endif %}
+
+# Algorithmes modernes uniquement
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_rsa_key
+KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+
+# Surface d'attaque réduite
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding no
+PermitTunnel no
+PermitUserEnvironment no
+
+# Sessions inactives
+ClientAliveInterval {{ hardening_ssh_client_alive_interval }}
+ClientAliveCountMax 2
+
+# Journalisation
+LogLevel VERBOSE
+Banner /etc/issue.net

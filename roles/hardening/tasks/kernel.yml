@@ -1,0 +1,24 @@
+---
+- name: Paramètres noyau durcis (réseau + mémoire)
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/90-hardening.conf
+    state: present
+    reload: true
+  loop: "{{ hardening_sysctl | dict2items }}"
+  loop_control:
+    label: "{{ item.key }} = {{ item.value }}"
+
+- name: Désactiver les modules noyau inutiles
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/90-hardening.conf
+    content: |
+      # {{ ansible_managed }}
+      {% for mod in hardening_disabled_kernel_modules %}
+      install {{ mod }} /bin/false
+      blacklist {{ mod }}
+      {% endfor %}
+    owner: root
+    group: root
+    mode: "0644"

@@ -1,0 +1,26 @@
+---
+# Ordre important : autoriser SSH AVANT d'activer le pare-feu, sinon on perd la connexion.
+- name: Autoriser les ports TCP nécessaires
+  community.general.ufw:
+    rule: limit          # "limit" = autorise mais bloque > 6 connexions / 30 s (anti brute force)
+    port: "{{ item | string }}"
+    proto: tcp
+  loop: "{{ hardening_firewall_allowed_tcp_ports }}"
+
+- name: Politique par défaut - entrée refusée
+  community.general.ufw:
+    direction: incoming
+    default: deny
+
+- name: Politique par défaut - sortie autorisée
+  community.general.ufw:
+    direction: outgoing
+    default: allow
+
+- name: Journalisation du pare-feu
+  community.general.ufw:
+    logging: "low"
+
+- name: Activer UFW
+  community.general.ufw:
+    state: enabled

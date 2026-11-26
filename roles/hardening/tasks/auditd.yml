@@ -1,0 +1,15 @@
+---
+- name: Déployer les règles d'audit (surveillance des fichiers et actions sensibles)
+  ansible.builtin.copy:
+    src: hardening.rules
+    dest: /etc/audit/rules.d/hardening.rules
+    owner: root
+    group: root
+    mode: "0640"
+  notify: Reload auditd rules
+
+- name: Démarrer auditd au boot
+  ansible.builtin.service:
+    name: auditd
+    state: started
+    enabled: true

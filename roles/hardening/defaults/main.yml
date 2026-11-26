@@ -1,0 +1,47 @@
+---
+# Toutes les options sont surchargeables dans l'inventaire ou group_vars.
+
+# --- SSH ---
+hardening_ssh_port: 22
+hardening_ssh_allow_users: []          # ex: ["admin", "deploy"] ; vide = pas de restriction
+hardening_ssh_password_auth: false     # clés uniquement
+hardening_ssh_max_auth_tries: 3
+hardening_ssh_client_alive_interval: 300
+
+# --- Pare-feu (UFW) ---
+hardening_firewall_enabled: true
+hardening_firewall_allowed_tcp_ports:
+  - "{{ hardening_ssh_port }}"
+
+# --- Fail2ban ---
+hardening_fail2ban_enabled: true
+hardening_fail2ban_maxretry: 5
+hardening_fail2ban_bantime: 3600       # secondes
+hardening_fail2ban_findtime: 600
+
+# --- Mises à jour de sécurité automatiques ---
+hardening_unattended_upgrades: true
+
+# --- Audit ---
+hardening_auditd_enabled: true
+
+# --- Paquets non sécurisés à supprimer (protocoles en clair) ---
+hardening_remove_packages:
+  - telnet
+  - rsh-client
+  - talk
+  - nis
+  - xinetd
+
+# --- Modules noyau à désactiver (systèmes de fichiers et protocoles rarement utilisés) ---
+hardening_disabled_kernel_modules:
+  - cramfs
+  - freevxfs
+  - hfs
+  - hfsplus
+  - udf
+  - dccp
+  - sctp
+  - rds
+  - tipc
+  - usb-storage

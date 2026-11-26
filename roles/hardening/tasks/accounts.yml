@@ -1,0 +1,63 @@
+---
+- name: Politique de mots de passe forte (pwquality)
+  ansible.builtin.copy:
+    dest: /etc/security/pwquality.conf
+    content: |
+      # {{ ansible_managed }}
+      minlen = 14
+      dcredit = -1
+      ucredit = -1
+      lcredit = -1
+      ocredit = -1
+      maxrepeat = 3
+      dictcheck = 1
+      enforce_for_root
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Durée de vie des mots de passe
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: "^{{ item.key }}\\s"
+    line: "{{ item.key }}\t{{ item.value }}"
+  loop:
+    - { key: PASS_MAX_DAYS, value: 365 }
+    - { key: PASS_MIN_DAYS, value: 1 }
+    - { key: PASS_WARN_AGE, value: 14 }
+    - { key: UMASK, value: "027" }
+
+- name: Journaliser toutes les commandes sudo
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/90-logging
+    content: |
+      Defaults logfile="/var/log/sudo.log"
+      Defaults log_input, log_output
+      Defaults use_pty
+      Defaults timestamp_timeout=5
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+
+- name: Permissions des fichiers sensibles
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    owner: root
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: /etc/passwd, group: root, mode: "0644" }
+    - { path: /etc/group, group: root, mode: "0644" }
+    - { path: /etc/shadow, group: shadow, mode: "0640" }
+    - { path: /etc/gshadow, group: shadow, mode: "0640" }
+    - { path: /etc/crontab, group: root, mode: "0600" }
+    - { path: /etc/ssh/sshd_config, group: root, mode: "0600" }
+
+- name: Désactiver les core dumps pour tous les utilisateurs
+  ansible.builtin.copy:
+    dest: /etc/security/limits.d/90-nocore.conf
+    content: "* hard core 0\n"
+    owner: root
+    group: root
+    mode: "0644"
