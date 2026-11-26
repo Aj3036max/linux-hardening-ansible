@@ -21,6 +21,17 @@
   community.general.ufw:
     logging: "low"
 
+# UFW applique son propre fichier sysctl qui remet log_martians à 0 : on l'aligne
+# sur notre durcissement (bug trouvé grâce au test d'idempotence de la CI).
+- name: Aligner le sysctl d'UFW (journalisation des paquets martiens)
+  ansible.builtin.lineinfile:
+    path: /etc/ufw/sysctl.conf
+    regexp: '^#?\s*net/ipv4/conf/all/log_martians='
+    line: net/ipv4/conf/all/log_martians=1
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Activer UFW
   community.general.ufw:
     state: enabled
