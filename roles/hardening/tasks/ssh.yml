@@ -1,4 +1,14 @@
 ---
+# Sur Ubuntu 24.04 (sshd lancé par socket activation), ce dossier n'existe pas tant que sshd
+# n'a jamais démarré : "sshd -t" échouerait.
+- name: Créer le répertoire de séparation de privilèges de sshd
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: Déployer la configuration SSH durcie
   ansible.builtin.template:
     src: sshd_hardening.conf.j2
